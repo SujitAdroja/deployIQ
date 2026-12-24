@@ -22,5 +22,21 @@ Resume point for a new session. Update after every milestone.
 10. Ask, similar incidents, polish, screenshots
 11. Clean-from-scratch run, docs, handover
 
-## Status
-- [ ] M1 ... (updated below as work lands)
+## Status (update after each milestone)
+- [x] M1 scaffold: `scripts/setup.sh`, `scripts/start.sh` (one command), stop, reset
+- [x] M2 shop + simulator: real worktree deploys, health checks, traffic switching, failed deploy keeps old version, rollback
+- [x] M3 connectors (sim reuses real Vercel/Render/GitHub parsing), polling ingestion, timeline, SSE
+- [x] M4 detection: A, B, C open exactly one incident each, D none (e2e tests)
+- [x] M5 rules engine + evidence verification (repeat runs: see MORNING.md)
+- [x] M6 incident screen, approval dialog, rollback with verification check (Playwright test passes)
+- [x] M7 fix PR (real branch/commit, tests run), service map, compare
+- [x] M8 LLM engine (Anthropic SDK) with stub-model tests; labelled fallback to rules
+- [x] M9 real connectors, mocked HTTP tests, writes refused unless ALLOW_REAL_ACTIONS=true
+- [x] M10 Ask (fixed questions without a key), similar incidents tool, screenshots checked
+- [ ] M11 clean-from-scratch run, docs, handover
+
+## How to resume
+- Start: `scripts/start.sh` (UI http://127.0.0.1:5173). Tests: `.venv/bin/python -m pytest -q` (unit),
+  `-m e2e` for end-to-end (starts its own stack on ports 9300/9311/9312/8100/5273).
+- Repeat checks: `.venv/bin/python scripts/check_scenarios.py A B C D --runs 5`
+- Code map: backend/deployiq (FastAPI app), simulator/sim (provider simulator), frontend/src (React), shop-template.

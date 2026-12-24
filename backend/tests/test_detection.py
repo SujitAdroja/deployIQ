@@ -77,3 +77,19 @@ def test_intake_rejects_oversized_and_invalid_payloads(db):
         assert client.post("/api/intake/browser-errors", json=big).status_code == 413
         bad = client.post("/api/intake/browser-errors", json={"stack": "no message"})
         assert bad.status_code == 422 and "invalid browser error payload" in bad.text
+
+
+def test_similar_incidents_found_by_fingerprint(world):
+    from deployiq.db import session_scope
+    from deployiq.investigation.tools import Toolbox
+    from deployiq.models import Incident
+    with session_scope() as db:
+        first = db.scalar(select(Incident))
+        first.status, first.resolution = "resolved", "Set TAX_SERVICE_URL and redeployed."
+        again = Incident(project_id="shop", fingerprint=first.fingerprint, kind="failed_deploy", title=first.title)
+        db.add(again)
+        db.flush()
+        again_id = again.id
+    out = Toolbox(None, again_id).find_similar_incidents()
+    assert out["similar"][0]["incident"] == first.id and out["similar"][0]["score"] == 1.0
+    assert out["similar"][0]["resolution"] == "Set TAX_SERVICE_URL and redeployed."

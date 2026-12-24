@@ -1,0 +1,17 @@
+# Optional PostgreSQL for DeployIQ. SQLite is the default and needs nothing.
+#   docker compose up -d
+#   .venv/bin/pip install "psycopg[binary]"
+#   DATABASE_URL=postgresql+psycopg://deployiq:deployiq@127.0.0.1:5432/deployiq   (in .env)
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: deployiq
+      POSTGRES_PASSWORD: deployiq
+      POSTGRES_DB: deployiq
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - deployiq-pg:/var/lib/postgresql/data
+volumes:
+  deployiq-pg:

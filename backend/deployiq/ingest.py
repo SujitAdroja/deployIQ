@@ -150,6 +150,25 @@ def get_settings_links() -> list[tuple[str, str]]:
     return out
 
 
+_last_source_check = 0.0
+
+
+def _check_source(reg) -> None:
+    """The source connector is not polled for deployments, so check its health once a minute."""
+    global _last_source_check
+    import time
+    if not reg.source or time.monotonic() - _last_source_check < 60:
+        return
+    _last_source_check = time.monotonic()
+    try:
+        reg.source.health()
+        connection_status["github"] = {"ok": True, "error": None, "checked_at": utcnow().isoformat() + "Z",
+                                       "mode": reg.source.mode}
+    except Exception as exc:  # noqa: BLE001
+        connection_status["github"] = {"ok": False, "error": str(exc), "checked_at": utcnow().isoformat() + "Z",
+                                       "mode": reg.source.mode}
+
+
 def poll_once() -> list[dict]:
     """One ingestion pass. Returns change records (also published as events)."""
     if not _poll_lock.acquire(blocking=False):
@@ -185,6 +204,7 @@ def poll_once() -> list[dict]:
                 log.exception("poll %s crashed", name)
                 connection_status[name] = {"ok": False, "error": f"{exc.__class__.__name__}: {exc}",
                                            "checked_at": utcnow().isoformat() + "Z", "mode": conn.mode}
+        _check_source(reg)
     finally:
         _poll_lock.release()
     for ch in changes:

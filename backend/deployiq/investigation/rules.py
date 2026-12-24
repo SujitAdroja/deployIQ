@@ -81,8 +81,15 @@ class RulesEngine:
 
     def investigate(self, incident: dict, tb: Toolbox) -> InvestigationResult:
         if incident["kind"] == "failed_deploy":
-            return self._failed_deploy(incident, tb)
-        return self._runtime_error(incident, tb)
+            result = self._failed_deploy(incident, tb)
+        else:
+            result = self._runtime_error(incident, tb)
+        similar = tb.find_similar_incidents().get("similar", [])
+        if similar:
+            s0 = similar[0]
+            tb.note(f"Seen before: incident #{s0['incident']} ({s0['status']}, opened {s0['opened_at']})"
+                    + (f", resolved: {s0['resolution']}" if s0.get("resolution") else "") + ".")
+        return result
 
     # ------------------------------------------------------------------ runtime errors
     def _runtime_error(self, incident: dict, tb: Toolbox) -> InvestigationResult:

@@ -403,8 +403,6 @@ def connections():
     out = []
     for name in ("vercel", "render", "github"):
         st = connection_status.get(name, {})
-        if name == "github":
-            st = connection_status.get("github") or {"ok": reg.source is not None, "error": reg.problems.get("github")}
         out.append({"provider": name, "mode": modes[name], "key_present": keys[name],
                     "ok": st.get("ok"), "error": st.get("error") or reg.problems.get(name), "checked_at": st.get("checked_at"),
                     "writes": "allowed (local simulator)" if modes[name] == "sim" else

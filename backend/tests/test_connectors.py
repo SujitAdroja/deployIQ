@@ -167,3 +167,11 @@ def test_render_logs_time_window_pagination():
     assert [l.message for l in lines] == ["starting", "KeyError: 'X'"]
     assert route.calls[0].request.url.params["ownerId"] == "own-1"
     assert route.calls[1].request.url.params["startTime"] == "2026-12-24T10:00:30Z"
+
+
+@respx.mock
+def test_url_check_for_real_mode():
+    from deployiq.connectors.sim import UrlCheck
+    respx.get("https://shop.example.com/health").mock(side_effect=[httpx.Response(200), httpx.Response(200), httpx.Response(503)])
+    res = UrlCheck("https://shop.example.com/health").run(3)
+    assert res["passed"] is False and res["summary"] == "2 of 3 requests returned 2xx"

@@ -46,3 +46,23 @@ class SimCheck:
         return {"passed": passed, "name": self.name, "sessions": data.get("sessions", []),
                 "summary": f"{data.get('passed', 0)} of {len(data.get('sessions', []))} checkouts succeeded"
                 if data.get("ok") else data.get("error", "check could not run")}
+
+
+class UrlCheck:
+    """Real-mode verification: GET CHECK_URL a few times; every response must be 2xx.
+    Much weaker than a browser checkout, but it does not depend on the simulator."""
+
+    def __init__(self, url: str):
+        self.url = url
+        self.name = f"HTTP check of {url}"
+
+    def run(self, sessions: int = 3, reason: str = "DeployIQ verification check") -> dict:
+        results = []
+        for _ in range(sessions):
+            try:
+                results.append(httpx.get(self.url, timeout=10, follow_redirects=True).status_code)
+            except httpx.HTTPError as exc:
+                results.append(f"error: {exc.__class__.__name__}")
+        ok = sum(1 for r in results if isinstance(r, int) and 200 <= r < 300)
+        return {"passed": ok == sessions, "name": self.name, "sessions": [{"status": r} for r in results],
+                "summary": f"{ok} of {sessions} requests returned 2xx"}

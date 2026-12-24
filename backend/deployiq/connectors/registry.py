@@ -7,7 +7,7 @@ from ..config import Settings, get_settings
 from .base import ProviderConnector, SourceConnector
 from .github import GitHubConnector
 from .render import RenderConnector
-from .sim import SimGitHubConnector, SimRenderConnector, SimVercelConnector, SimCheck
+from .sim import SimCheck, SimGitHubConnector, SimRenderConnector, SimVercelConnector, UrlCheck
 from .vercel import VercelConnector
 
 
@@ -44,7 +44,7 @@ def build_registry(s: Settings | None = None) -> Registry:
         reg.source = GitHubConnector(s.github_token, s.github_repo)
     else:
         reg.problems["github"] = "GITHUB_MODE=real but GITHUB_TOKEN is not set"
-    reg.check = SimCheck(s.sim_url) if s.any_sim else None
+    reg.check = SimCheck(s.sim_url) if s.any_sim else (UrlCheck(s.check_url) if s.check_url else None)
     return reg
 
 
