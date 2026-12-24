@@ -33,7 +33,7 @@ Resume point for a new session. Update after every milestone.
 - [x] M8 LLM engine (Anthropic SDK) with stub-model tests; labelled fallback to rules
 - [x] M9 real connectors, mocked HTTP tests, writes refused unless ALLOW_REAL_ACTIONS=true
 - [x] M10 Ask (fixed questions without a key), similar incidents tool, screenshots checked
-- [ ] M11 clean-from-scratch run, docs, handover
+- [x] M11 clean-from-scratch run, docs, handover (results in MORNING.md)
 
 ## How to resume
 - Start: `scripts/start.sh` (UI http://127.0.0.1:5173). Tests: `.venv/bin/python -m pytest -q` (unit),
