@@ -9,7 +9,7 @@ command -v git >/dev/null || { echo "git is required"; exit 1; }
 
 if [ ! -x .venv/bin/python ]; then
   echo "==> Creating .venv"
-  if ! python3 -m venv .venv 2>/dev/null; then
+  if ! python3 -m venv .venv >/dev/null 2>&1; then
     # Debian/Ubuntu without python3-venv: create without pip, then bootstrap pip locally.
     rm -rf .venv
     python3 -m venv --without-pip .venv
