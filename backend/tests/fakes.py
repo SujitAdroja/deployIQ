@@ -6,7 +6,11 @@ from datetime import datetime, timedelta
 from deployiq.connectors.base import LogLine, NDeployment, NService, ProviderConnector, SourceConnector
 from deployiq.connectors.registry import Registry
 
-T0 = datetime.utcnow() - timedelta(minutes=15)
+
+
+def t0() -> datetime:
+    """Reference time, computed per call so slow test runs never age the fixtures."""
+    return datetime.utcnow() - timedelta(minutes=15)
 
 
 class FakeProvider(ProviderConnector):
@@ -87,7 +91,7 @@ class FakeSource(SourceConnector):
 
 
 def dep(provider, service_id, dep_id, status, commit, message, minutes, provider_status=None):
-    start = T0 + timedelta(minutes=minutes)
+    start = t0() + timedelta(minutes=minutes)
     return NDeployment(provider=provider, provider_service_id=service_id, provider_deployment_id=dep_id, status=status,
                        provider_status=provider_status or status, commit_sha=commit, commit_message=message,
                        author="Dev One", created_at=start, started_at=start,
