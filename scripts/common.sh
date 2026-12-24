@@ -19,6 +19,7 @@ port_free() {
   "$PY" - "$1" <<'PYEOF'
 import socket, sys
 s = socket.socket()
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # ignore TIME_WAIT; only a listener counts
 try:
     s.bind(("127.0.0.1", int(sys.argv[1])))
 except OSError:

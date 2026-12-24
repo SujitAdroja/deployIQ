@@ -167,7 +167,7 @@ class RulesEngine:
         status = "confirmed" if best["score"] >= STRONG_SCORE and best["score"] - second >= 3 else "hypothesis"
         confidence = "high" if status == "confirmed" else "medium"
         evidence = [EvidenceItem(type="error", ref=str(rep["id"]), quote=message,
-                                 why=f"Seen {errs['count']} times; thrown at {repo_path}:{frame['line']}" if frame else "The failing browser error.")]
+                                 why=f"Seen {errs['count']} times when investigated; thrown at {repo_path}:{frame['line']}" if frame else "The failing browser error.")]
         if frame:
             loc = f"{frame['path'].rsplit('/', 1)[-1]}:{frame['line']}:"
             if loc in rep.get("stack", ""):

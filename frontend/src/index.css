@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+:root {
+  --c-bg: #f6f6f4;
+  --c-panel: #ffffff;
+  --c-panel2: #f0f0ed;
+  --c-border: #dfded9;
+  --c-strong: #c9c8c2;
+  --c-text: #1b1e22;
+  --c-muted: #565d66;
+  --c-faint: #80868f;
+  --c-accent: #284a6e;
+  --c-accent-soft: #e5edf6;
+  --c-ok: #1d6f46;     --c-ok-bg: #e4f2ea;
+  --c-warn: #7f5200;   --c-warn-bg: #faefd6;
+  --c-bad: #ad2318;    --c-bad-bg: #fbe9e7;
+  --c-info: #1c5896;   --c-info-bg: #e5eef9;
+  --c-neutral: #565d66; --c-neutral-bg: #ececea;
+  --c-add-bg: #e7f4ea; --c-del-bg: #fbeaea; --c-hl-bg: #fff3c4;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --c-bg: #111316;
+  --c-panel: #181b1f;
+  --c-panel2: #1f2328;
+  --c-border: #2c3138;
+  --c-strong: #3a4049;
+  --c-text: #e4e6e9;
+  --c-muted: #a1a8b1;
+  --c-faint: #7a818b;
+  --c-accent: #8db8e6;
+  --c-accent-soft: #1b2a3b;
+  --c-ok: #63c792;     --c-ok-bg: #16281e;
+  --c-warn: #e2b360;   --c-warn-bg: #2a2214;
+  --c-bad: #f28a80;    --c-bad-bg: #311b19;
+  --c-info: #8bbcf0;   --c-info-bg: #172435;
+  --c-neutral: #a1a8b1; --c-neutral-bg: #23272c;
+  --c-add-bg: #14281b; --c-del-bg: #2e1817; --c-hl-bg: #3b3415;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-panel: var(--c-panel);
+  --color-panel2: var(--c-panel2);
+  --color-border: var(--c-border);
+  --color-strong: var(--c-strong);
+  --color-text: var(--c-text);
+  --color-muted: var(--c-muted);
+  --color-faint: var(--c-faint);
+  --color-accent: var(--c-accent);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-ok: var(--c-ok);
+  --color-ok-bg: var(--c-ok-bg);
+  --color-warn: var(--c-warn);
+  --color-warn-bg: var(--c-warn-bg);
+  --color-bad: var(--c-bad);
+  --color-bad-bg: var(--c-bad-bg);
+  --color-info: var(--c-info);
+  --color-info-bg: var(--c-info-bg);
+  --color-neutral: var(--c-neutral);
+  --color-neutral-bg: var(--c-neutral-bg);
+  --color-add-bg: var(--c-add-bg);
+  --color-del-bg: var(--c-del-bg);
+  --color-hl-bg: var(--c-hl-bg);
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html, body { background: var(--c-bg); color: var(--c-text); }
+body { font-family: var(--font-sans); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; border-radius: 3px; }
+a { color: var(--c-accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+.tabular { font-variant-numeric: tabular-nums; }
+.react-flow__attribution { display: none; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

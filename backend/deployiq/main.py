@@ -93,8 +93,11 @@ def service_health(db, svc: Service) -> dict:
     live = db.scalar(select(Deployment).where(Deployment.service_id == svc.id, Deployment.status == "live")
                      .order_by(Deployment.finished_at.desc()))
     latest = db.scalar(select(Deployment).where(Deployment.service_id == svc.id).order_by(Deployment.created_at.desc()))
+    # Errors from the last 2 minutes that are not part of an incident already resolved.
+    resolved_ids = select(Incident.id).where(Incident.status == "resolved")
     recent_errors = db.scalar(select(func.count()).select_from(ErrorEvent).where(
-        ErrorEvent.service_id == svc.id, ErrorEvent.received_at >= utcnow() - timedelta(minutes=2))) or 0
+        ErrorEvent.service_id == svc.id, ErrorEvent.received_at >= utcnow() - timedelta(minutes=2),
+        or_(ErrorEvent.incident_id.is_(None), ErrorEvent.incident_id.not_in(resolved_ids)))) or 0
     open_incidents = list(db.scalars(select(Incident).where(Incident.status != "resolved", or_(
         Incident.service_id == svc.id))))
     cause_of = []

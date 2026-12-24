@@ -387,6 +387,7 @@ class Engine:
             if port in self._used_ports:
                 continue
             with socket.socket() as s:
+                s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
                 try:
                     s.bind((HOST, port))
                 except OSError:
