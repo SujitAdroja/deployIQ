@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import threading
 from pathlib import Path
 
 from .config import REPO
@@ -11,6 +12,10 @@ SEP = "\x1f"
 REC = "\x1e"
 BOT_AUTHOR = ("DeployIQ", "deployiq@localhost")
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
+
+
+# Serialises commands that write to the shared .git directory.
+WRITE_LOCK = threading.RLock()
 
 
 class GitError(RuntimeError):
@@ -160,18 +165,21 @@ def last_commit_touching(base: str | None, head: str, path: str) -> str | None:
 
 
 def worktree_add(path: Path, ref: str, branch: str | None = None) -> None:
-    if branch:
-        git("worktree", "add", str(path), branch)
-    else:
-        git("worktree", "add", "--detach", str(path), ref)
+    with WRITE_LOCK:
+        if branch:
+            git("worktree", "add", str(path), branch)
+        else:
+            git("worktree", "add", "--detach", str(path), ref)
 
 
 def worktree_remove(path: Path) -> None:
-    git("worktree", "remove", "--force", str(path), check=False)
+    with WRITE_LOCK:
+        git("worktree", "remove", "--force", str(path), check=False)
 
 
 def commit_all(cwd: Path, message: str, author: tuple[str, str], date: str | None = None) -> str:
     env = author_env(author[0], author[1], date)
-    git("add", "-A", cwd=cwd)
-    git("commit", "-q", "-m", message, cwd=cwd, env=env)
+    with WRITE_LOCK:
+        git("add", "-A", cwd=cwd)
+        git("commit", "-q", "-m", message, cwd=cwd, env=env)
     return git("rev-parse", "HEAD", cwd=cwd).strip()
