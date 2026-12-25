@@ -9,3 +9,6 @@ __pycache__/
 test-results/
 playwright-report/
 *.log
+
+# stray empty file created at the repo root by a tool run
+/shop-api
